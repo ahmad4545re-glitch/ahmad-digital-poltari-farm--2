@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065f46" />
+  <title>Ahmad Digital Poltari Farm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f0fdf4; color: #064e3b; }
+    .glass { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); }
+    .tab-active { color: #059669; border-top: 3px solid #059669; font-weight: 700; }
+    @keyframes pulseEgg { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .egg-pulse { animation: pulseEgg 2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white p-4 shadow-lg sticky top-0 z-30">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center font-extrabold text-xl shadow">
+          <i class="fa-solid fa-egg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">Ahmad Digital Poltari Farm</h1>
+          <p id="cloudStatus" class="text-[11px] text-emerald-200 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-amber-300 inline-block animate-ping"></span> Connecting Cloud...
+          </p>
+        </div>
+      </div>
+      <button onclick="openAdminModal()" class="bg-emerald-950/60 hover:bg-emerald-950 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/40">
+        <i class="fa-solid fa-shield-halved mr-1 text-amber-300"></i> Admin
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto p-4 space-y-4">
+    <section id="authSection" class="glass rounded-2xl p-5 shadow-md border border-emerald-100 space-y-4">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl font-extrabold text-emerald-900">Welcome to Smart Poultry</h2>
+        <p class="text-xs text-emerald-700">Cloud-Synced Hen & Egg Farming Network</p>
+      </div>
+      <div class="grid grid-cols-2 bg-emerald-100 p-1 rounded-xl text-sm font-bold">
+        <button id="btnShowLogin" onclick="toggleAuthMode('login')" class="py-2 rounded-lg bg-white text-emerald-900 shadow-sm">Login</button>
+        <button id="btnShowRegister" onclick="toggleAuthMode('register')" class="py-2 rounded-lg text-emerald-700">Create Account</button>
+      </div>
+      <form id="authForm" onsubmit="handleAuth(event)" class="space-y-3">
+        <div id="nameWrap" class="hidden">
+          <label class="text-xs font-bold text-emerald-800">Full Name</label>
+          <input id="authName" type="text" placeholder="e.g. Ahmad Raza" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-emerald-200 bg-white" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-emerald-800">Mobile Number (Account ID)</label>
+          <input id="authPhone" type="tel" required placeholder="03XXXXXXXXX" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-emerald-200 bg-white" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-emerald-800">4-6 Digit PIN</label>
+          <input id="authPin" type="password" required placeholder="••••" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-emerald-200 bg-white" />
+        </div>
+        <div id="refWrap" class="hidden">
+          <label class="text-xs font-bold text-emerald-800">Referral Code (Optional)</label>
+          <input id="authRef" type="text" placeholder="Referrer Phone" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-emerald-200 bg-white" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-md">
+          Login to Farm
+        </button>
+      </form>
+    </section>
+
+    <div id="appSection" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4 shadow-sm border border-emerald-100 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-emerald-600 font-semibold">Farmer Account</p>
+          <h2 id="uiUserName" class="font-extrabold text-lg text-emerald-950">-</h2>
+          <p id="uiUserPhone" class="text-xs text-emerald-700">-</p>
+        </div>
+        <button onclick="logoutUser()" class="text-xs bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg font-bold">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+        </button>
+      </div>
+
+      <section id="tabFarm" class="space-y-4">
+        <div class="bg-gradient-to-br from-emerald-800 to-teal-800 text-white rounded-2xl p-5 shadow-lg space-y-3">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs text-emerald-200 uppercase tracking-wider">Available Wallet Balance</p>
+              <h3 class="text-3xl font-black mt-0.5">PKR <span id="uiBalance">0</span></h3>
+            </div>
+            <span class="bg-amber-400 text-emerald-950 text-[11px] font-extrabold px-2.5 py-1 rounded-full">Live Cloud</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-600/50 text-xs">
+            <div class="bg-emerald-950/40 p-2.5 rounded-xl">
+              <p class="text-emerald-200">Hen Price</p>
+              <p class="font-extrabold text-sm text-amber-300">PKR <span id="uiHenRate">440</span> / Hen</p>
+            </div>
+            <div class="bg-emerald-950/40 p-2.5 rounded-xl">
+              <p class="text-emerald-200">Today's Egg Rate</p>
+              <p id="uiEggRateLabel" class="font-extrabold text-sm text-amber-300">40 PKR — Ahmad Poltari Farm</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass rounded-2xl p-4 border border-emerald-100 shadow-sm text-center">
+            <div class="w-11 h-11 mx-auto rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xl mb-2">
+              <i class="fa-solid fa-kiwi-bird"></i>
+            </div>
+            <p class="text-xs text-emerald-700 font-semibold">Active Hens</p>
+            <h4 id="uiHens" class="text-2xl font-black text-emerald-950">0</h4>
+            <p class="text-[11px] text-emerald-600 mt-0.5">1 Egg / Hen / Day</p>
+          </div>
+          <div class="glass rounded-2xl p-4 border border-emerald-100 shadow-sm text-center">
+            <div class="w-11 h-11 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl mb-2 egg-pulse">
+              <i class="fa-solid fa-egg"></i>
+            </div>
+            <p class="text-xs text-emerald-700 font-semibold">Ready Eggs</p>
+            <h4 id="uiEggs" class="text-2xl font-black text-emerald-950">0.00</h4>
+            <p class="text-[11px] text-emerald-600 mt-0.5">Value: PKR <span id="uiEggValue">0</span></p>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-emerald-950"><i class="fa-solid fa-cart-plus text-emerald-600 mr-1.5"></i> Buy Hens</h3>
+            <span class="text-xs font-bold text-emerald-700">Rate: PKR <span id="uiHenRate2">440</span></span>
+          </div>
+          <div class="flex gap-2">
+            <input id="buyHenQty" type="number" min="1" value="1" oninput="updateBuyCost()" class="w-24 px-3 py-2.5 rounded-xl border border-emerald-200 font-bold text-center bg-white" />
+            <button onclick="buyHens()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow">
+              Buy Now (PKR <span id="uiBuyTotal">440</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 border border-amber-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-emerald-950"><i class="fa-solid fa-coins text-amber-500 mr-1.5"></i> Sell Collected Eggs</h3>
+            <span id="uiEggRateBadge" class="text-[11px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">PKR 40</span>
+          </div>
+          <button onclick="sellEggs()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold shadow">
+            Sell All Whole Eggs (<span id="uiSellableEggs">0</span> Eggs = PKR <span id="uiSellablePkr">0</span>)
+          </button>
+        </div>
+      </section>
+
+      <section id="tabWallet" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-emerald-950"><i class="fa-solid fa-arrow-down-to-bracket text-emerald-600 mr-1.5"></i> Deposit Funds</h3>
+            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">EasyPaisa Only</span>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
+            <p class="font-bold text-emerald-900">Official EasyPaisa Account:</p>
+            <div class="flex items-center justify-between">
+              <span id="uiAdminEpNumber" class="text-base font-black text-emerald-800 tracking-wide">03492552395</span>
+              <button onclick="copyEpNumber()" class="bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold text-[11px]">Copy</button>
+            </div>
+            <p class="text-emerald-700">Title: <strong id="uiAdminEpTitle">Ahmad Raza</strong></p>
+          </div>
+          <form onsubmit="submitDeposit(event)" class="space-y-2.5">
+            <input id="depAmount" type="number" min="100" required placeholder="Amount in PKR (e.g. 440)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm" />
+            <input id="depSender" type="tel" required placeholder="Your EasyPaisa Sender Number" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm" />
+            <input id="depTrx" type="text" required placeholder="Transaction ID (TID)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold shadow">Submit EasyPaisa Deposit</button>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-emerald-950"><i class="fa-solid fa-money-bill-transfer text-amber-600 mr-1.5"></i> Withdraw Earnings</h3>
+          <form onsubmit="submitWithdraw(event)" class="space-y-2.5">
+            <select id="wdMethod" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-semibold">
+              <option value="EasyPaisa">EasyPaisa</option>
+              <option value="JazzCash">JazzCash</option>
+            </select>
+            <input id="wdAccountName" type="text" required placeholder="Account Holder Name" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm" />
+            <input id="wdAccountNumber" type="tel" required placeholder="Wallet Number (03XXXXXXXXX)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm" />
+            <input id="wdAmount" type="number" min="1" required placeholder="Withdraw Amount (PKR)" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 text-emerald-950 font-extrabold shadow">Request Withdrawal</button>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-2">
+          <h3 class="font-extrabold text-emerald-950 text-sm">My Recent Transactions</h3>
+          <div id="userTxList" class="space-y-2 text-xs text-emerald-800"><p class="text-emerald-600">No transactions yet.</p></div>
+        </div>
+      </section>
+
+      <section id="tabTeam" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-3">
+          <h3 class="font-extrabold text-emerald-950"><i class="fa-solid fa-users text-emerald-600 mr-1.5"></i> Refer & Earn Network</h3>
+          <p class="text-xs text-emerald-700">Earn <strong>5% bonus</strong> when your invited member deposits!</p>
+          <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 space-y-2">
+            <input id="uiRefLink" type="text" readonly class="w-full px-2.5 py-2 rounded-lg bg-white border border-emerald-200 text-xs font-mono" />
+            <button onclick="copyRefLink()" class="w-full py-2 rounded-lg bg-emerald-700 text-white font-bold text-xs">Copy Invite Link</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center pt-1">
+            <div class="bg-white p-3 rounded-xl border border-emerald-100">
+              <p class="text-xs text-emerald-600">Total Invited</p>
+              <p id="uiTeamCount" class="text-xl font-black text-emerald-950">0</p>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-100">
+              <p class="text-xs text-emerald-600">Referral Bonus</p>
+              <p class="text-xl font-black text-emerald-700">PKR <span id="uiRefEarnings">0</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 bg-white border-t border-emerald-100 shadow-lg z-30">
+    <div class="max-w-md mx-auto grid grid-cols-3 text-center text-xs text-emerald-700">
+      <button id="navFarm" onclick="switchTab('farm')" class="py-3 tab-active flex flex-col items-center gap-1"><i class="fa-solid fa-house-chimney text-base"></i><span>Farm</span></button>
+      <button id="navWallet" onclick="switchTab('wallet')" class="py-3 flex flex-col items-center gap-1"><i class="fa-solid fa-wallet text-base"></i><span>Wallet</span></button>
+      <button id="navTeam" onclick="switchTab('team')" class="py-3 flex flex-col items-center gap-1"><i class="fa-solid fa-user-plus text-base"></i><span>Team</span></button>
+    </div>
+  </nav>
+
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-extrabold text-emerald-950"><i class="fa-solid fa-crown text-amber-500 mr-1.5"></i> Admin Control Panel</h3>
+        <button onclick="closeAdminModal()" class="text-gray-500 hover:text-black text-lg">&times;</button>
+      </div>
+      <div id="adminLoginBox" class="space-y-3">
+        <input id="adminPassInput" type="password" placeholder="Admin Password" class="w-full px-3 py-2.5 rounded-xl border border-gray-300" />
+        <button onclick="verifyAdmin()" class="w-full py-2.5 rounded-xl bg-emerald-800 text-white font-bold">Unlock Admin Panel</button>
+      </div>
+      <div id="adminPanelBox" class="hidden space-y-4 text-xs">
+        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 space-y-2.5">
+          <h4 class="font-extrabold text-emerald-950 text-sm">Market Rates & EasyPaisa Settings</h4>
+          <div>
+            <label class="font-bold">Egg Sell Rate (PKR 32 – 40)</label>
+            <select id="admEggRate" class="w-full mt-1 px-2.5 py-2 rounded-lg border bg-white font-bold">
+              <option value="32">32 PKR — Standard Market</option>
+              <option value="34">34 PKR — Silver Market</option>
+              <option value="36">36 PKR — Gold Market</option>
+              <option value="38">38 PKR — Prime Market</option>
+              <option value="40">40 PKR — Ahmad Poltari Farm</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="font-bold">Hen Price (PKR)</label><input id="admHenRate" type="number" value="440" class="w-full mt-1 px-2.5 py-2 rounded-lg border bg-white" /></div>
+            <div><label class="font-bold">EasyPaisa Number</label><input id="admEpNum" type="text" value="03492552395" class="w-full mt-1 px-2.5 py-2 rounded-lg border bg-white" /></div>
+          </div>
+          <div><label class="font-bold">EasyPaisa Account Title</label><input id="admEpTitle" type="text" value="Ahmad Raza" class="w-full mt-1 px-2.5 py-2 rounded-lg border bg-white" /></div>
+          <button onclick="saveAdminSettings()" class="w-full py-2 rounded-lg bg-emerald-700 text-white font-bold">Save Cloud Settings</button>
+        </div>
+        <div class="space-y-2"><h4 class="font-extrabold text-emerald-950 text-sm">Deposit & Withdrawal Requests</h4><div id="adminTxList" class="space-y-2 max-h-48 overflow-y-auto"></div></div>
+        <div class="space-y-2"><h4 class="font-extrabold text-emerald-950 text-sm">Cloud Users (<span id="admUserCount">0</span>)</h4><div id="adminUsersList" class="space-y-2 max-h-48 overflow-y-auto"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 bg-emerald-950 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl z-50"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAdDn8-8NBL2tgq4BgSITTZDEDZuzIJnhg",
+      authDomain: "ahmad-digital-poltari-farm.firebaseapp.com",
+      projectId: "ahmad-digital-poltari-farm",
+      storageBucket: "ahmad-digital-poltari-farm.firebasestorage.app",
+      messagingSenderId: "49921031634",
+      appId: "1:49921031634:web:5b8d56c024df17d3de9c0b",
+      measurementId: "G-714MKG8X1Y"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let authMode = 'login';
+    let currentPhone = localStorage.getItem('adpf_phone') || null;
+    let currentUser = null;
+    let appSettings = { henPrice: 440, eggRate: 40, epNumber: '03492552395', epTitle: 'Ahmad Raza' };
+    let allUsers = [], allTransactions = [], unsubUser = null;
+
+    const refParam = new URLSearchParams(window.location.search).get('ref');
+    if (refParam) document.getElementById('authRef').value = refParam;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+    window.showToast = showToast;
+
+    function getEggRateText(rate) {
+      return Number(rate) === 40 ? '40 PKR — Ahmad Poltari Farm' : `${Number(rate)} PKR / Egg`;
+    }
+
+    async function initCloudSettings() {
+      const settingsRef = doc(db, 'settings', 'global');
+      try {
+        const snap = await getDoc(settingsRef);
+        if (!snap.exists()) await setDoc(settingsRef, appSettings);
+        onSnapshot(settingsRef, (docSnap) => {
+          if (docSnap.exists()) {
+            appSettings = { ...appSettings, ...docSnap.data() };
+            renderSettingsUI();
+            renderUserDashboard();
+          }
+          document.getElementById('cloudStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span> Cloud Connected (Live)';
+        });
+      } catch (err) {
+        console.error(err);
+        document.getElementById('cloudStatus').innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400 inline-block"></span> Firestore Alert';
+      }
+    }
+
+    function renderSettingsUI() {
+      document.getElementById('uiHenRate').textContent = appSettings.henPrice;
+      document.getElementById('uiHenRate2').textContent = appSettings.henPrice;
+      document.getElementById('uiEggRateLabel').textContent = getEggRateText(appSettings.eggRate);
+      document.getElementById('uiEggRateBadge').textContent = `PKR ${appSettings.eggRate}`;
+      document.getElementById('uiAdminEpNumber').textContent = appSettings.epNumber;
+      document.getElementById('uiAdminEpTitle').textContent = appSettings.epTitle;
+      document.getElementById('admEggRate').value = String(appSettings.eggRate);
+      document.getElementById('admHenRate').value = appSettings.henPrice;
+      document.getElementById('admEpNum').value = appSettings.epNumber;
+      document.getElementById('admEpTitle').value = appSettings.epTitle;
+      updateBuyCost();
+    }
+
+    function listenCollections() {
+      onSnapshot(collection(db, 'transactions'), (snap) => {
+        allTransactions = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderUserTransactions();
+        renderAdminTransactions();
+      });
+      onSnapshot(collection(db, 'users'), (snap) => {
+        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAdminUsers();
+      });
+    }
+
+    window.toggleAuthMode = (mode) => {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('nameWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('refWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Cloud Account' : 'Login to Farm';
+      document.getElementById('btnShowLogin').className = isReg ? 'py-2 rounded-lg text-emerald-700' : 'py-2 rounded-lg bg-white text-emerald-900 shadow-sm';
+      document.getElementById('btnShowRegister').className = isReg ? 'py-2 rounded-lg bg-white text-emerald-900 shadow-sm' : 'py-2 rounded-lg text-emerald-700';
+    };
+
+    window.handleAuth = async (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('authPhone').value.trim();
+      const pin = document.getElementById('authPin').value.trim();
+      const name = document.getElementById('authName').value.trim();
+      const ref = document.getElementById('authRef').value.trim();
+      if (!phone || !pin) return;
+      const userRef = doc(db, 'users', phone);
+      try {
+        const snap = await getDoc(userRef);
+        if (authMode === 'register') {
+          if (snap.exists()) { showToast('Account already exists! Login.'); return; }
+          const newUser = {
+            name: name || 'Farmer ' + phone.slice(-4), phone, pin,
+            balance: 0, hens: 0, eggsStored: 0, lastEggCalc: Date.now(),
+            referredBy: (ref && ref !== phone) ? ref : '', teamCount: 0, refEarnings: 0, createdAt: Date.now()
+          };
+          await setDoc(userRef, newUser);
+          if (newUser.referredBy) {
+            const rDoc = await getDoc(doc(db, 'users', newUser.referredBy));
+            if (rDoc.exists()) {
+              await updateDoc(doc(db, 'users', newUser.referredBy), { teamCount: increment(1) });
+              await addDoc(collection(db, 'referrals'), { referrer: newUser.referredBy, invitedUser: phone, createdAt: Date.now() });
+            }
+          }
+          showToast('Cloud account created!');
+          startUserSession(phone);
+        } else {
+          if (!snap.exists()) { showToast('Account not found.'); return; }
+          if (snap.data().pin !== pin) { showToast('Wrong PIN!'); return; }
+          showToast('Welcome back!');
+          startUserSession(phone);
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    };
+
+    function startUserSession(phone) {
+      currentPhone = phone;
+      localStorage.setItem('adpf_phone', phone);
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      if (unsubUser) unsubUser();
+      unsubUser = onSnapshot(doc(db, 'users', phone), (snap) => {
+        if (snap.exists()) { currentUser = snap.data(); renderUserDashboard(); renderUserTransactions(); }
+      });
+    }
+
+    window.logoutUser = () => {
+      localStorage.removeItem('adpf_phone');
+      currentPhone = null; currentUser = null;
+      if (unsubUser) unsubUser();
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+    };
+
+    function computeLiveEggs(u) {
+      if (!u) return 0;
+      return (u.eggsStored || 0) + (u.hens || 0) * Math.max(0, (Date.now() - (u.lastEggCalc || Date.now())) / 86400000);
+    }
+
+    function renderUserDashboard() {
+      if (!currentUser) return;
+      document.getElementById('uiUserName').textContent = currentUser.name;
+      document.getElementById('uiUserPhone').textContent = currentUser.phone;
+      document.getElementById('uiBalance').textContent = Math.floor(currentUser.balance || 0);
+      document.getElementById('uiHens').textContent = currentUser.hens || 0;
+      const totalEggs = computeLiveEggs(currentUser);
+      const wholeEggs = Math.floor(totalEggs);
+      const pkrVal = wholeEggs * Number(appSettings.eggRate || 40);
+      document.getElementById('uiEggs').textContent = totalEggs.toFixed(3);
+      document.getElementById('uiEggValue').textContent = pkrVal;
+      document.getElementById('uiSellableEggs').textContent = wholeEggs;
+      document.getElementById('uiSellablePkr').textContent = pkrVal;
+      document.getElementById('uiTeamCount').textContent = currentUser.teamCount || 0;
+      document.getElementById('uiRefEarnings').textContent = Math.floor(currentUser.refEarnings || 0);
+      document.getElementById('uiRefLink').value = `${window.location.origin}${window.location.pathname}?ref=${currentUser.phone}`;
+    }
+
+    setInterval(() => { if (currentUser && (currentUser.hens || 0) > 0) renderUserDashboard(); }, 5000);
+
+    window.updateBuyCost = () => {
+      const qty = Math.max(1, parseInt(document.getElementById('buyHenQty').value || '1', 10));
+      document.getElementById('uiBuyTotal').textContent = qty * Number(appSettings.henPrice || 440);
+    };
+
+    window.buyHens = async () => {
+      if (!currentUser) return;
+      const qty = Math.max(1, parseInt(document.getElementById('buyHenQty').value || '1', 10));
+      const cost = qty * Number(appSettings.henPrice || 440);
+      if ((currentUser.balance || 0) < cost) { showToast('Insufficient PKR balance!'); switchTab('wallet'); return; }
+      await updateDoc(doc(db, 'users', currentUser.phone), {
+        balance: (currentUser.balance || 0) - cost,
+        hens: (currentUser.hens || 0) + qty,
+        eggsStored: computeLiveEggs(currentUser),
+        lastEggCalc: Date.now()
+      });
+      showToast(`Purchased ${qty} Hen(s) for PKR ${cost}!`);
+    };
+
+    window.sellEggs = async () => {
+      if (!currentUser) return;
+      const totalEggs = computeLiveEggs(currentUser);
+      const wholeEggs = Math.floor(totalEggs);
+      if (wholeEggs < 1) { showToast('Need at least 1 whole egg.'); return; }
+      const earned = wholeEggs * Number(appSettings.eggRate || 40);
+      await updateDoc(doc(db, 'users', currentUser.phone), {
+        balance: (currentUser.balance || 0) + earned,
+        eggsStored: totalEggs - wholeEggs,
+        lastEggCalc: Date.now()
+      });
+      showToast(`Sold ${wholeEggs} egg(s) for PKR ${earned}!`);
+    };
+
+    window.submitDeposit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await addDoc(collection(db, 'transactions'), {
+        type: 'deposit', method: 'EasyPaisa', userPhone: currentUser.phone, userName: currentUser.name,
+        amount: Number(document.getElementById('depAmount').value),
+        senderNumber: document.getElementById('depSender').value.trim(),
+        trxId: document.getElementById('depTrx').value.trim(),
+        status: 'pending', createdAt: Date.now()
+      });
+      e.target.reset();
+      showToast('EasyPaisa deposit request submitted!');
+    };
+
+    window.submitWithdraw = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const amount = Number(document.getElementById('wdAmount').value);
+      const method = document.getElementById('wdMethod').value;
+      if ((currentUser.balance || 0) < amount) { showToast('Insufficient balance.'); return; }
+      await updateDoc(doc(db, 'users', currentUser.phone), { balance: (currentUser.balance || 0) - amount });
+      await addDoc(collection(db, 'transactions'), {
+        type: 'withdraw', method, userPhone: currentUser.phone, userName: currentUser.name,
+        accountName: document.getElementById('wdAccountName').value.trim(),
+        accountNumber: document.getElementById('wdAccountNumber').value.trim(),
+        amount, status: 'pending', createdAt: Date.now()
+      });
+      e.target.reset();
+      showToast(`${method} withdrawal request sent!`);
+    };
+
+    function renderUserTransactions() {
+      if (!currentPhone) return;
+      const mine = allTransactions.filter(t => t.userPhone === currentPhone);
+      const box = document.getElementById('userTxList');
+      if (!mine.length) { box.innerHTML = '<p class="text-emerald-600">No transactions yet.</p>'; return; }
+      box.innerHTML = mine.map(t => `
+        <div class="p-2.5 rounded-xl bg-white border border-emerald-100 flex justify-between items-center">
+          <div><p class="font-bold capitalize">${t.type} (${t.method})</p><p class="text-[11px] text-gray-500">${t.type === 'deposit' ? 'TID: ' + t.trxId : t.accountNumber}</p></div>
+          <div class="text-right"><p class="font-extrabold">PKR ${t.amount}</p><span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800">${t.status.toUpperCase()}</span></div>
+        </div>
+      `).join('');
+    }
+
+    window.switchTab = (tab) => {
+      ['farm', 'wallet', 'team'].forEach(t => {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('tab-active', t === tab);
+      });
+    };
+
+    window.copyEpNumber = () => { navigator.clipboard.writeText(appSettings.epNumber); showToast('EasyPaisa copied!'); };
+    window.copyRefLink = () => { navigator.clipboard.writeText(document.getElementById('uiRefLink').value); showToast('Invite link copied!'); };
+    window.openAdminModal = () => document.getElementById('adminModal').classList.remove('hidden');
+    window.closeAdminModal = () => document.getElementById('adminModal').classList.add('hidden');
+
+    window.verifyAdmin = () => {
+      if (document.getElementById('adminPassInput').value === 'Ahmad33443r$') {
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminPanelBox').classList.remove('hidden');
+        showToast('Admin Panel Unlocked');
+      } else { showToast('Wrong Admin Password'); }
+    };
+
+    window.saveAdminSettings = async () => {
+      await setDoc(doc(db, 'settings', 'global'), {
+        eggRate: Number(document.getElementById('admEggRate').value),
+        henPrice: Number(document.getElementById('admHenRate').value),
+        epNumber: document.getElementById('admEpNum').value.trim(),
+        epTitle: document.getElementById('admEpTitle').value.trim()
+      }, { merge: true });
+      showToast('Cloud rates & settings updated!');
+    };
+
+    function renderAdminTransactions() {
+      const box = document.getElementById('adminTxList');
+      if (!allTransactions.length) { box.innerHTML = '<p class="text-gray-500">No requests yet.</p>'; return; }
+      box.innerHTML = allTransactions.map(t => `
+        <div class="p-2.5 rounded-xl border bg-gray-50 space-y-1.5">
+          <div class="flex justify-between"><span class="font-bold uppercase">${t.type} • ${t.method}</span><span class="font-black text-emerald-800">PKR ${t.amount}</span></div>
+          <p class="text-[11px] text-gray-600">User: ${t.userName} (${t.userPhone})</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-bold text-[11px]">Status: ${t.status.toUpperCase()}</span>
+            ${t.status === 'pending' ? `<div class="flex gap-1.5"><button onclick="processTx('${t.id}', 'approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded font-bold">Approve</button><button onclick="processTx('${t.id}', 'rejected')" class="bg-rose-600 text-white px-2.5 py-1 rounded font-bold">Reject</button></div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.processTx = async (txId, decision) => {
+      const tx = allTransactions.find(x => x.id === txId);
+      if (!tx || tx.status !== 'pending') return;
+      await updateDoc(doc(db, 'transactions', txId), { status: decision });
+      const userRef = doc(db, 'users', tx.userPhone);
+      const uSnap = await getDoc(userRef);
+      if (tx.type === 'deposit' && decision === 'approved' && uSnap.exists()) {
+        const uData = uSnap.data();
+        await updateDoc(userRef, { balance: (uData.balance || 0) + Number(tx.amount) });
+        if (uData.referredBy) {
+          const bonus = Math.floor(Number(tx.amount) * 0.05);
+          if (bonus > 0) {
+            const refRef = doc(db, 'users', uData.referredBy);
+            if ((await getDoc(refRef)).exists()) {
+              await updateDoc(refRef, { balance: increment(bonus), refEarnings: increment(bonus) });
+            }
+          }
+        }
+      } else if (tx.type === 'withdraw' && decision === 'rejected' && uSnap.exists()) {
+        await updateDoc(userRef, { balance: increment(Number(tx.amount)) });
+      }
+      showToast(`Transaction ${decision}!`);
+    };
+
+    function renderAdminUsers() {
+      document.getElementById('admUserCount').textContent = allUsers.length;
+      document.getElementById('adminUsersList').innerHTML = allUsers.map(u => `
+        <div class="p-2.5 rounded-xl border bg-gray-50 flex justify-between items-center">
+          <div><p class="font-bold">${u.name} (${u.phone})</p><p class="text-[11px] text-gray-600">Bal: PKR ${Math.floor(u.balance || 0)} | Hens: ${u.hens || 0}</p></div>
+          <button onclick="adminAddBalance('${u.phone}')" class="bg-emerald-700 text-white px-2 py-1 rounded text-[11px] font-bold">+ PKR</button>
+        </div>
+      `).join('');
+    }
+
+    window.adminAddBalance = async (phone) => {
+      const amt = Number(prompt(`Enter PKR amount for ${phone}:`, '440'));
+      if (!amt || isNaN(amt)) return;
+      await updateDoc(doc(db, 'users', phone), { balance: increment(amt) });
+      showToast(`Updated balance by PKR ${amt}`);
+    };
+
+    initCloudSettings();
+    listenCollections();
+    if (currentPhone) startUserSession(currentPhone);
+  </script>
+</body>
+</html>
